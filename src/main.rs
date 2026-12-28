@@ -40,7 +40,7 @@ use crate::launch::{Invocation, Pick};
 /// The exit code when ccx cannot start claude.
 const EXIT_EXEC_FAILED: u8 = 127;
 
-/// Launch Claude Code on the least-used of several accounts.
+/// Launch Claude Code on the first of several accounts that is not limited.
 ///
 /// `ccx [@name] [claude args...]` starts claude. ccx passes all arguments
 /// after `@name` to claude. `ccx -- args...` passes all arguments.
