@@ -20,6 +20,7 @@ mod resume;
 mod schedule;
 mod service;
 mod shell_init;
+mod spawn;
 mod spend;
 mod status;
 mod sync;
@@ -97,6 +98,29 @@ enum Own {
         /// target account.
         #[arg(long)]
         no_resume: bool,
+    },
+    /// Start a named session in a new iTerm tab.
+    ///
+    /// Spawn makes the session name from `spawn.name` in the config. The
+    /// number in the name is the count of the running sessions in the
+    /// project plus 1. Spawn starts `claude` with the flags in `spawn.args`,
+    /// waits until the session runs and prints its name.
+    Spawn {
+        /// A name in `spawn.projects`, a directory in `spawn.roots` or a
+        /// path. The default is the current project.
+        project: Option<String>,
+        /// The first prompt of the session.
+        prompt: Option<String>,
+        /// Use this terminal. Do not open a tab.
+        #[arg(long)]
+        here: bool,
+        /// More arguments for `claude`.
+        #[arg(last = true, value_name = "CLAUDE_ARGS")]
+        claude_args: Vec<String>,
+        /// Start `claude` with the arguments in a plan file. Spawn types
+        /// this in the new tab.
+        #[arg(long, hide = true, value_name = "PLAN", exclusive = true)]
+        start: Option<std::path::PathBuf>,
     },
 }
 
@@ -570,6 +594,27 @@ fn run_own(args: Vec<OsString>) -> config::Result<ExitCode> {
                 no_resume,
             },
         ),
+        Own::Spawn {
+            start: Some(plan), ..
+        } => run_launch(None, None, spawn::take_plan(&plan)?, false),
+        Own::Spawn {
+            project,
+            prompt,
+            here,
+            claude_args,
+            start: None,
+        } => {
+            let args = spawn::Args {
+                project,
+                prompt,
+                here,
+                claude_args,
+            };
+            match spawn::run(&Env::from_process(), args)? {
+                spawn::Next::Done => Ok(ExitCode::SUCCESS),
+                spawn::Next::Launch(args) => run_launch(None, None, args, false),
+            }
+        }
     }
 }
 

@@ -70,6 +70,7 @@ The GitHub issue is the specification for each step. All issues in this table ar
 - [ADR 0014](docs/adr/0014-fill-accounts-in-order.md): ccx fills the accounts in a fixed order (the base account, then by name, then API-key accounts). It does not balance the usage. The `weight` and `pick.stickiness` keys are retired.
 - [ADR 0015](docs/adr/0015-sync-rules-and-runtime-items.md): sync shares `rules/` and never shares `transcripts/`, `daemon.lock` and `daemon.status.json`. `[sync]` lists that name these items still load.
 - [ADR 0016](docs/adr/0016-sync-never-shares-readme.md): sync never shares `README.md`, and sync and doctor do not show it as unknown. `[sync]` lists that name it still load.
+- [ADR 0017](docs/adr/0017-spawn-in-a-terminal-tab.md): `ccx spawn` starts a named session in a new iTerm tab. The number in the name is the count of the running sessions in the project plus 1.
 
 ## Design decisions
 

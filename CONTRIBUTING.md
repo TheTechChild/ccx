@@ -31,7 +31,7 @@ The completion files in `completions/` come from the CLI definition. A test fail
 - Tests never use your real accounts. Each test uses a temporary `HOME` and the fake programs in `testdata/fakebin/` (`claude`, `security`, `secret-tool`, `launchctl`, `systemctl` and `loginctl`).
 - ccx never reads, stores or refreshes Claude Code credentials ([ADR 0002](docs/adr/0002-no-credential-access.md)). A test fails if the code reads `.credentials.json` or a keychain secret.
 - Do not put a real email address in the repository, a commit, an issue or a pull request. Use `*@example.com` addresses. `mise run check-emails` fails on all other addresses.
-- When you work on ccx, do not run sync, adopt, add, handoff, login, logout, rm, bootstrap or service install on your real accounts with a development build.
+- When you work on ccx, do not run sync, adopt, add, handoff, spawn, login, logout, rm, bootstrap or service install on your real accounts with a development build.
 
 Refer to [AGENTS.md](AGENTS.md) for the full list of rules.
 

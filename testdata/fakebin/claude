@@ -33,6 +33,9 @@
 #   server exists or when NAME is FAKE_MCP_FAIL.
 # - All other calls print the program path, the arguments, the cwd and the
 #   environment as one JSON object, then exit 0.
+# - When FAKE_SESSION_PID is set, a call with `-n NAME` also writes the
+#   session file "<dir>/sessions/<FAKE_SESSION_PID>.json", where dir is
+#   CLAUDE_CONFIG_DIR, else "~/.claude".
 # - When FAKE_CLAUDE_LOG is set, each call also appends that JSON object
 #   as one line to the file FAKE_CLAUDE_LOG.
 use strict;
@@ -52,6 +55,20 @@ if (my $log = $ENV{FAKE_CLAUDE_LOG}) {
     open(my $fh, '>>', $log) or die "cannot open $log: $!";
     print $fh $record, "\n";
     close($fh);
+}
+
+if (my $pid = $ENV{FAKE_SESSION_PID}) {
+    my ($at) = grep { $ARGV[$_] eq '-n' } 0 .. $#ARGV;
+    if (defined $at) {
+        my $dir = ($ENV{CLAUDE_CONFIG_DIR} // "$ENV{HOME}/.claude") . '/sessions';
+        system('mkdir', '-p', $dir) == 0 or die "cannot make $dir";
+        open(my $fh, '>', "$dir/$pid.json.tmp") or die "cannot write to $dir: $!";
+        print $fh $json->encode({
+            pid => $pid + 0, name => $ARGV[$at + 1], cwd => getcwd(), entrypoint => 'cli',
+        });
+        close($fh);
+        rename("$dir/$pid.json.tmp", "$dir/$pid.json") or die "cannot rename: $!";
+    }
 }
 
 if ("@ARGV" eq "--version" && defined $ENV{FAKE_CLAUDE_VERSION}) {

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Fake `osascript` for end-to-end tests of `ccx spawn`. It never opens a tab.
+#
+# - It expects `-e SCRIPT LINE` and appends LINE to FAKE_OSASCRIPT_LOG.
+# - When FAKE_OSASCRIPT_ERROR is set, it prints that text on stderr and
+#   exits 1.
+# - When FAKE_OSASCRIPT_IDLE is set, it does nothing more. Otherwise it runs
+#   LINE in the background, as the shell of a new tab does.
+if [ "$#" -ne 3 ] || [ "$1" != "-e" ]; then
+  echo "fake osascript: unexpected arguments: $*" >&2
+  exit 1
+fi
+[ -n "${FAKE_OSASCRIPT_LOG:-}" ] && printf '%s\n' "$3" >>"$FAKE_OSASCRIPT_LOG"
+if [ -n "${FAKE_OSASCRIPT_ERROR:-}" ]; then
+  echo "$FAKE_OSASCRIPT_ERROR" >&2
+  exit 1
+fi
+[ -n "${FAKE_OSASCRIPT_IDLE:-}" ] && exit 0
+cd / && sh -c "$3" >/dev/null 2>&1 </dev/null &

@@ -15,7 +15,7 @@ use crate::config::{Account, Config, Result};
 use crate::env::Env;
 
 /// The first words that ccx keeps for itself.
-pub const RESERVED: [&str; 4] = ["manage", "status", "usage", "handoff"];
+pub const RESERVED: [&str; 5] = ["manage", "status", "usage", "handoff", "spawn"];
 
 /// Claude Code subcommands (with aliases) that change one account. ccx never
 /// picks an account for them by usage: they run in `@name`, in

@@ -8,7 +8,7 @@ ccx                        # Use CCX_ACCOUNT, else automatic selection.
 ccx -- status              # Send all arguments to claude, also "@..." and ccx words.
 ```
 
-The first words `manage`, `status`, `usage` and `handoff` are ccx commands. ccx sends other arguments to `claude` unchanged. If ccx cannot start `claude`, it exits with code 127.
+The first words `manage`, `status`, `usage`, `handoff` and `spawn` are ccx commands. ccx sends other arguments to `claude` unchanged. If ccx cannot start `claude`, it exits with code 127.
 
 ## Automatic selection
 
