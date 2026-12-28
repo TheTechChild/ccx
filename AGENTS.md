@@ -105,7 +105,7 @@ The architecture decisions are in [`docs/adr/`](docs/adr/). Read the ADRs before
 - Use [conventional commits](https://www.conventionalcommits.org/), for example `feat(sync): ...` or `fix(config): ...`. In the commit message body, write one sentence for each file in the commit.
 - Do not add attribution lines to commits or pull requests: no `Co-Authored-By`, no "Generated with", no session links. A pull request body ends with its last content line.
 - Use one pull request for each issue, with base `main`. The body has `Closes #N` and the acceptance criteria of the issue as a checked list.
-- CI must be green on macOS and Linux before merge.
+- CI must be green on macOS and Linux before merge. When CI is green, the agent merges the pull request. It does not ask the maintainer first.
 
 ## Documentation
 
