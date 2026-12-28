@@ -6,7 +6,7 @@ For the contributor rules, refer to [CONTRIBUTING.md](CONTRIBUTING.md) and [AGEN
 
 ## Status
 
-The current version is 0.2.0. All planned issues are done. New work starts with a new GitHub issue.
+The current version is 0.3.0. All planned issues are done. New work starts with a new GitHub issue.
 
 ## Releases
 
@@ -16,6 +16,7 @@ The current version is 0.2.0. All planned issues are done. New work starts with 
 | v0.1.1 | Sync never shares `chrome`, `daemon.log`, `downloads` and `feedback`. The config error tells the user to run `ccx manage adopt` when `config.toml` does not exist. |
 | v0.1.2 | #55: doctor `INFO` for unknown items and orphan keychain items, and sync asks which unknown items to share. |
 | v0.2.0 | #69 (ADR 0014): ccx fills the accounts in a fixed order (the base account, then by name, then API-key accounts) instead of balancing the usage. The `weight` and `pick.stickiness` keys are retired, and `ccx manage edit --weight` is removed. ADR 0013: `ccx @name` warns about a limited account, and a usage-limit hit at the end of a transcript limits the account. Docs: contributor docs (#58), and the reference text of each command moves from the README to `docs/`. |
+| v0.3.0 | #78 (ADR 0017): `ccx spawn` starts a named session in a new iTerm tab, with the new `[spawn]` table. #72 (ADR 0015): sync shares `rules/` and never shares `transcripts/`, `daemon.lock` and `daemon.status.json`. #74 (ADR 0016): sync never shares `README.md`. #76: the help text describes the fixed account order. |
 
 ## Issues
 
@@ -51,6 +52,10 @@ The GitHub issue is the specification for each step. All issues in this table ar
 | 26 | #58 | Contributor docs: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, README and PLAN.md updates | v0.2.0 |
 | 27 | - | Session limits: named-launch warning, running sessions in the score, limit hits from transcripts (ADR 0013) | v0.2.0 |
 | 28 | #69 | Fill the accounts in a fixed order instead of balancing the usage (ADR 0014) | v0.2.0 |
+| 29 | #72 | Sync shares `rules/` and never shares the daemon and transcript items (ADR 0015) | v0.3.0 |
+| 30 | #74 | Sync never shares `README.md` and does not show it as unknown (ADR 0016) | v0.3.0 |
+| 31 | #76 | The text about account selection agrees with ADR 0014 | v0.3.0 |
+| 32 | #78 | `ccx spawn`: start a named session in a new iTerm tab (ADR 0017) | v0.3.0 |
 
 ## Architecture decisions
 
