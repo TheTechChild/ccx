@@ -55,6 +55,7 @@ The binary is `src/main.rs`. It has no library crate.
 | `src/prefs.rs` | `ccx manage sync --prefs`: copy user MCP servers and allowlisted preference keys. |
 | `src/doctor.rs` | `ccx manage doctor`: check the setup. It only reads. |
 | `src/handoff.rs` | `ccx handoff`: copy a session to a different account and resume it there. |
+| `src/spawn.rs` | `ccx spawn`: start a named session in a new iTerm tab. |
 | `src/resume.rs` | The automatic handoff on `ccx -c`, `ccx --continue` and `ccx --resume <id>`. |
 | `src/limit_hit.rs` | A usage-limit hit at the end of a session transcript (ADR 0013). |
 | `src/wizard.rs` | The multi-step `dialoguer` prompts of the `ccx manage` commands. |
@@ -66,6 +67,7 @@ The binary is `src/main.rs`. It has no library crate.
 - `testdata/fakebin/` has fake programs. Each file starts with a comment that tells its behavior and the `FAKE_*` variables that control it:
   - `claude`: prints its argv, cwd and environment as JSON. It also fakes `auth status`, `auth login`, `auth logout`, `-p /usage` and `mcp add-json`.
   - `security` and `secret-tool`: a fake OS secret store in `FAKE_SECRET_DIR`.
+  - `osascript`: a fake iTerm. It logs the typed line to `FAKE_OSASCRIPT_LOG` and runs it.
   - `launchctl`, `systemctl` and `loginctl`: fake service managers. They log each call to `FAKE_SERVICE_LOG`.
 - Golden files: `testdata/doctor/`, `testdata/service/`, `testdata/shell-init/`, `testdata/spend/` and `completions/`. To write them again, run `CCX_UPDATE_GOLDEN=1 mise run test`.
 - Wizard tests use a scripted prompt from `src/wizard.rs`, not a real terminal.
@@ -87,7 +89,7 @@ The binary is `src/main.rs`. It has no library crate.
 ## Hard rules
 
 1. **Credentials.** ccx never reads, stores or refreshes Claude Code credentials. Do not read `.credentials.json`, the keychain secrets of Claude Code or `sessions/*.key`. Do not call the OAuth token endpoint. All logins go through `claude auth login`. Refer to [ADR 0002](docs/adr/0002-no-credential-access.md) and [ADR 0012](docs/adr/0012-no-direct-usage-api.md). The only secrets that ccx reads are the keys of API-key accounts, in `src/keystore.rs` ([ADR 0010](docs/adr/0010-api-key-store.md)).
-2. **Real accounts.** Tests never use the real `~/.claude`, `~/.claude-*`, `~/.claude.json`, the real keychain or a real service manager. Use a temporary `HOME` and the fakes in `testdata/fakebin/`. During development, run only read-only commands on real accounts. Do not run sync, adopt, add, handoff, login, logout, rm, bootstrap or service install on a real account.
+2. **Real accounts.** Tests never use the real `~/.claude`, `~/.claude-*`, `~/.claude.json`, the real keychain or a real service manager. Use a temporary `HOME` and the fakes in `testdata/fakebin/`. During development, run only read-only commands on real accounts. Do not run sync, adopt, add, handoff, spawn, login, logout, rm, bootstrap or service install on a real account.
 3. **Privacy.** Do not put a real email address in a file, a fixture, a commit, an issue or a pull request. Use `*@example.com` addresses. `mise run check-emails` scans all tracked files and all commits.
 4. **Canonical paths.** Claude Code keys an account by the exact text of its config directory. Use `paths::canonical` for account dirs: absolute, with no trailing slash, and with no symlink resolution. Do not set `CLAUDE_CONFIG_DIR` for the base account `~/.claude` ([ADR 0001](docs/adr/0001-one-account-per-config-directory.md)).
 5. **Never-share list.** Sync never shares the items in `NEVER` in `src/sync.rs` or a dotfile. Do not remove an item from `NEVER` without a new ADR. When you change `SHARED` or `NEVER`, update [ADR 0008](docs/adr/0008-sync-share-lists.md) and [docs/sync.md](docs/sync.md).

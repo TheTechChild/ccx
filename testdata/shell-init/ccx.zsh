@@ -248,6 +248,17 @@ _arguments "${_arguments_options[@]}" : \
 '::target -- The target account, for example `@angel2`:_default' \
 && ret=0
 ;;
+(spawn)
+_arguments "${_arguments_options[@]}" : \
+'--start=[Start \`claude\` with the arguments in a plan file. Spawn types this in the new tab]:PLAN:_files' \
+'--here[Use this terminal. Do not open a tab]' \
+'-h[Print help (see more with '\''--help'\'')]' \
+'--help[Print help (see more with '\''--help'\'')]' \
+'::project -- A name in `spawn.projects`, a directory in `spawn.roots` or a path. The default is the current project:_default' \
+'::prompt -- The first prompt of the session:_default' \
+'*::claude_args -- More arguments for `claude`:_default' \
+&& ret=0
+;;
 (@angel2)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -272,6 +283,7 @@ _ccx_commands() {
 'status:Show the kind, tier and usage of each account' \
 'usage:Fetch usage and write the usage cache' \
 'handoff:Copy a session to a different account and resume it there' \
+'spawn:Start a named session in a new iTerm tab' \
 '@angel2:Start claude as account angel2' \
 '@lab:Start claude as account lab' \
 '@main:Start claude as account main' \
@@ -406,6 +418,11 @@ _ccx__subcmd__manage__subcmd__spend_commands() {
 _ccx__subcmd__manage__subcmd__sync_commands() {
     local commands; commands=()
     _describe -t commands 'ccx manage sync commands' commands "$@"
+}
+(( $+functions[_ccx__subcmd__spawn_commands] )) ||
+_ccx__subcmd__spawn_commands() {
+    local commands; commands=()
+    _describe -t commands 'ccx spawn commands' commands "$@"
 }
 (( $+functions[_ccx__subcmd__status_commands] )) ||
 _ccx__subcmd__status_commands() {

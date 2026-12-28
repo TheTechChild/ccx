@@ -45,6 +45,16 @@ deny = []                  # Keys not to copy.
 share = []                 # Entries that `ccx manage sync` links like a built-in shared item.
 ignore = []                # Entries that sync does not share and does not show as UNKNOWN.
 
+[spawn]                    # Optional. How `ccx spawn` starts a session.
+args = ["--model", "opus"] # Arguments for claude. The default is none.
+name = "{project}-{n}-{host}"   # The session name. It must contain {n}. The default is "{project}-{n}".
+host = "laptop"            # The value of {host}. Put it in config.local.toml when machines share config.toml.
+roots = ["~/projects"]     # Directories that contain projects.
+start_timeout_secs = 30    # How long spawn waits for the new session.
+
+[spawn.projects]           # Optional. Projects with their own name, or not in roots.
+work = "~/work/main-repo"
+
 [pricing.claude-opus-5-5]  # Optional. Sets the price of a model for `ccx manage spend`, over a built-in price.
 input = 4                  # USD for each million tokens: input,
 output = 20                # output,

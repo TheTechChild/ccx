@@ -22,6 +22,9 @@ _ccx() {
             ccx,manage)
                 cmd="ccx__subcmd__manage"
                 ;;
+            ccx,spawn)
+                cmd="ccx__subcmd__spawn"
+                ;;
             ccx,status)
                 cmd="ccx__subcmd__status"
                 ;;
@@ -89,7 +92,7 @@ _ccx() {
 
     case "${cmd}" in
         ccx)
-            opts="-h -V --help --version manage status usage handoff"
+            opts="-h -V --help --version manage status usage handoff spawn"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -389,6 +392,24 @@ _ccx() {
                 return 0
             fi
             case "${prev}" in
+                *)
+                    COMPREPLY=()
+                    ;;
+            esac
+            COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+            return 0
+            ;;
+        ccx__subcmd__spawn)
+            opts="-h --here --start --help"
+            if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
+                COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+                return 0
+            fi
+            case "${prev}" in
+                --start)
+                    COMPREPLY=($(compgen -f "${cur}"))
+                    return 0
+                    ;;
                 *)
                     COMPREPLY=()
                     ;;

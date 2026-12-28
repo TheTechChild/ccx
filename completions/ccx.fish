@@ -30,6 +30,7 @@ complete -c ccx -n "__fish_ccx_needs_command" -f -a "manage" -d 'Manage accounts
 complete -c ccx -n "__fish_ccx_needs_command" -f -a "status" -d 'Show the kind, tier and usage of each account'
 complete -c ccx -n "__fish_ccx_needs_command" -f -a "usage" -d 'Fetch usage and write the usage cache'
 complete -c ccx -n "__fish_ccx_needs_command" -f -a "handoff" -d 'Copy a session to a different account and resume it there'
+complete -c ccx -n "__fish_ccx_needs_command" -f -a "spawn" -d 'Start a named session in a new iTerm tab'
 complete -c ccx -n "__fish_ccx_using_subcommand manage; and not __fish_seen_subcommand_from adopt add login logout edit edit-config rm bootstrap list spend shell-init sync doctor service" -s h -l help -d 'Print help'
 complete -c ccx -n "__fish_ccx_using_subcommand manage; and not __fish_seen_subcommand_from adopt add login logout edit edit-config rm bootstrap list spend shell-init sync doctor service" -f -a "adopt" -d 'Find the accounts on this machine and write them into the config'
 complete -c ccx -n "__fish_ccx_using_subcommand manage; and not __fish_seen_subcommand_from adopt add login logout edit edit-config rm bootstrap list spend shell-init sync doctor service" -f -a "add" -d 'Make a new account: the dir, the sync links, the login and the config entry'
@@ -102,3 +103,6 @@ complete -c ccx -n "__fish_ccx_using_subcommand usage; and __fish_seen_subcomman
 complete -c ccx -n "__fish_ccx_using_subcommand handoff" -l all -d 'List the threads from all directories'
 complete -c ccx -n "__fish_ccx_using_subcommand handoff" -l no-resume -d 'Copy only. Do not start claude. Print the session id in the target account'
 complete -c ccx -n "__fish_ccx_using_subcommand handoff" -s h -l help -d 'Print help (see more with \'--help\')'
+complete -c ccx -n "__fish_ccx_using_subcommand spawn" -l start -d 'Start `claude` with the arguments in a plan file. Spawn types this in the new tab' -r -F
+complete -c ccx -n "__fish_ccx_using_subcommand spawn" -l here -d 'Use this terminal. Do not open a tab'
+complete -c ccx -n "__fish_ccx_using_subcommand spawn" -s h -l help -d 'Print help (see more with \'--help\')'

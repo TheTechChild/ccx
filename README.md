@@ -47,6 +47,7 @@ On a new machine with a `config.toml`, `ccx manage bootstrap` does all the setup
 | Set up a machine and manage accounts | `ccx manage bootstrap`, `adopt`, `add`, `login`, `logout`, `edit`, `edit-config`, `rm`, `list` | [docs/accounts.md](docs/accounts.md) |
 | API-key accounts (paid fallback) and their spend | `ccx manage add NAME --api-key`, `ccx manage spend` | [docs/api-key-accounts.md](docs/api-key-accounts.md) |
 | Move a session to another account | `ccx handoff`, `ccx -c`, `ccx --resume <id>` | [docs/handoff.md](docs/handoff.md) |
+| Start a named session in a new iTerm tab | `ccx spawn PROJECT` | [docs/spawn.md](docs/spawn.md) |
 | Share the setup of the base account | `ccx manage sync`, `ccx manage sync --prefs` | [docs/sync.md](docs/sync.md) |
 | Show and refresh the usage | `ccx status`, `ccx usage refresh`, `ccx manage service` | [docs/usage-data.md](docs/usage-data.md) |
 | Add completions and aliases to your shell | `ccx manage shell-init` | [docs/shell.md](docs/shell.md) |

@@ -34,6 +34,8 @@ pub struct Config {
     pub pricing: BTreeMap<String, Price>,
     /// The `[sync]` lists of top-level base entries (#55).
     pub sync: SyncLists,
+    /// The `[spawn]` table of `ccx spawn` (#78).
+    pub spawn: Spawn,
     /// Keys that ccx still reads but no longer uses, for example
     /// `accounts.work.weight` or `pick.stickiness`. Doctor shows them.
     pub retired: Vec<String>,
@@ -47,6 +49,23 @@ pub struct SyncLists {
     pub share: Vec<String>,
     /// Entries that sync does not share and does not show as unknown.
     pub ignore: Vec<String>,
+}
+
+/// The `[spawn]` table: how `ccx spawn` starts a session (#78).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Spawn {
+    /// Arguments that spawn gives to `claude`.
+    pub args: Vec<String>,
+    /// The template of the session name: `{project}`, `{n}` and `{host}`.
+    pub name: String,
+    /// The value of `{host}`.
+    pub host: Option<String>,
+    /// Directories that contain projects.
+    pub roots: Vec<PathBuf>,
+    /// How long spawn waits for the new session.
+    pub start_timeout_secs: u64,
+    /// Projects with their own name, or not in `roots`.
+    pub projects: BTreeMap<String, PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -169,6 +188,19 @@ struct RawConfig {
     #[serde(default)]
     pricing: BTreeMap<String, RawPrice>,
     sync: Option<RawSync>,
+    spawn: Option<RawSpawn>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawSpawn {
+    args: Option<Vec<String>>,
+    name: Option<String>,
+    host: Option<String>,
+    roots: Option<Vec<String>>,
+    start_timeout_secs: Option<u64>,
+    #[serde(default)]
+    projects: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -496,7 +528,48 @@ fn build(raw: RawConfig, home: &OsStr) -> Result<Config> {
         },
         pricing,
         sync,
+        spawn: spawn(raw.spawn.unwrap_or_default(), home)?,
         retired,
+    })
+}
+
+/// Validates the `[spawn]` table. `spawn.host` is not necessary here: a
+/// missing host must not stop a normal launch.
+fn spawn(raw: RawSpawn, home: &OsStr) -> Result<Spawn> {
+    let name = raw.name.unwrap_or_else(|| "{project}-{n}".into());
+    if !name.contains("{n}") {
+        return Err("spawn.name: must contain {n}".into());
+    }
+    let rest = ["{project}", "{n}", "{host}"]
+        .iter()
+        .fold(name.clone(), |text, key| text.replace(key, ""));
+    if rest.contains(['{', '}']) {
+        return Err("spawn.name: use only {project}, {n} and {host}".into());
+    }
+    let dir = |key: String, text: &str| {
+        let dir = canonical(text, home);
+        if dir.is_absolute() {
+            Ok(dir)
+        } else {
+            Err(format!("{key}: `{text}` is not an absolute path"))
+        }
+    };
+    Ok(Spawn {
+        args: raw.args.unwrap_or_default(),
+        name,
+        host: raw.host,
+        roots: raw
+            .roots
+            .unwrap_or_default()
+            .iter()
+            .map(|text| dir("spawn.roots".into(), text))
+            .collect::<Result<_>>()?,
+        start_timeout_secs: raw.start_timeout_secs.unwrap_or(30),
+        projects: raw
+            .projects
+            .iter()
+            .map(|(name, text)| Ok((name.clone(), dir(format!("spawn.projects.{name}"), text)?)))
+            .collect::<Result<_>>()?,
     })
 }
 
@@ -615,6 +688,37 @@ mod tests {
 
     fn parse_err(main: &str) -> String {
         parse_with(main, None).expect_err("config is not valid")
+    }
+
+    #[test]
+    fn spawn_defaults_values_and_errors() {
+        let spawn = parse_ok(MINIMAL).spawn;
+        assert_eq!(spawn.name, "{project}-{n}");
+        assert_eq!(spawn.start_timeout_secs, 30);
+        assert!(spawn.args.is_empty() && spawn.roots.is_empty() && spawn.host.is_none());
+
+        let main = format!(
+            "{MINIMAL}\n[spawn]\nname = \"{{project}}-{{n}}-{{host}}\"\nroots = [\"~/projects/\"]\n[spawn.projects]\nangel = \"~/angel-studios\"\n"
+        );
+        let spawn = parse_with(&main, Some("[spawn]\nhost = \"mac-mini\"\n"))
+            .unwrap()
+            .spawn;
+        assert_eq!(spawn.host.as_deref(), Some("mac-mini"));
+        assert_eq!(spawn.roots, [Path::new("/home/test/projects")]);
+        assert_eq!(
+            spawn.projects["angel"],
+            Path::new("/home/test/angel-studios")
+        );
+
+        for (text, want) in [
+            ("name = \"{project}\"", "must contain {n}"),
+            ("name = \"{n}-{user}\"", "use only"),
+            ("roots = [\"projects\"]", "spawn.roots: `projects`"),
+            ("projects = { a = \"b\" }", "spawn.projects.a: `b`"),
+        ] {
+            let err = parse_err(&format!("{MINIMAL}\n[spawn]\n{text}\n"));
+            assert!(err.contains(want), "{err}");
+        }
     }
 
     // Lookup order.

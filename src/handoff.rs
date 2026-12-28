@@ -407,14 +407,24 @@ pub fn open_pid(dir: &Path, id: &str) -> Option<u32> {
 /// ccx reads only the `<pid>.json` files, never the `*.key` files.
 pub fn running_pid(dir: &Path, matches: impl Fn(&Value) -> bool) -> Option<u32> {
     session_files(dir)
-        .into_iter()
+        .iter()
         .filter(|value| matches(value))
-        .filter_map(|value| {
-            let pid = pid_of(&value)?;
-            let proc_start = value.get("procStart").and_then(Value::as_str);
-            is_running(pid, proc_start).then_some(pid)
-        })
-        .next()
+        .find_map(live_pid)
+}
+
+/// The `sessions/<pid>.json` values of all running sessions in the account
+/// directory `dir`. It uses the same check as `running_pid`.
+pub fn running_sessions(dir: &Path) -> Vec<Value> {
+    let mut sessions = session_files(dir);
+    sessions.retain(|value| live_pid(value).is_some());
+    sessions
+}
+
+/// The pid of a `sessions/<pid>.json` value when the session runs.
+fn live_pid(value: &Value) -> Option<u32> {
+    let pid = pid_of(value)?;
+    let proc_start = value.get("procStart").and_then(Value::as_str);
+    is_running(pid, proc_start).then_some(pid)
 }
 
 /// The number of running sessions in the account directory `dir`, for
